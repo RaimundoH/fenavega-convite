@@ -1,0 +1,363 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #0B2545;
+  --navy-deep: #061830;
+  --navy-soft: #1B3A5C;
+  --gold: #C5A572;
+  --gold-light: #D9C499;
+  --gold-soft: #E8DCC0;
+  --cream: #FAF7F0;
+  --beige: #F4F1EA;
+  --text-soft: #5A6470;
+  --color-border-secondary: #E0DCD3;
+  --color-border-tertiary: #ECE8DE;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+
+  /* shadcn tokens (kept minimal — primarily Toaster + Tooltip use them) */
+  --background: 0 0% 100%;
+  --foreground: 215 60% 16%;
+  --border: 40 14% 86%;
+  --card: 0 0% 100%;
+  --card-foreground: 215 60% 16%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 60% 16%;
+  --primary: 215 73% 16%;
+  --primary-foreground: 40 41% 85%;
+  --secondary: 40 33% 95%;
+  --secondary-foreground: 215 60% 16%;
+  --muted: 40 33% 95%;
+  --muted-foreground: 215 12% 40%;
+  --accent: 40 33% 95%;
+  --accent-foreground: 215 60% 16%;
+  --destructive: 0 65% 45%;
+  --destructive-foreground: 0 0% 98%;
+  --ring: 36 38% 61%;
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: 215 60% 12%;
+  --foreground: 40 30% 92%;
+  --border: 215 30% 24%;
+  --card: 215 50% 14%;
+  --card-foreground: 40 30% 92%;
+  --popover: 215 50% 14%;
+  --popover-foreground: 40 30% 92%;
+  --primary: 36 38% 61%;
+  --primary-foreground: 215 60% 12%;
+  --secondary: 215 30% 20%;
+  --secondary-foreground: 40 30% 92%;
+  --muted: 215 30% 20%;
+  --muted-foreground: 215 12% 65%;
+  --accent: 215 30% 20%;
+  --accent-foreground: 40 30% 92%;
+  --destructive: 0 65% 55%;
+  --destructive-foreground: 0 0% 98%;
+  --ring: 36 38% 61%;
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #1A1A1A;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Original FENAVEGA stylesheet, lightly tightened for standalone use */
+/* ------------------------------------------------------------------ */
+
+.fen-app {
+  font-family: 'Inter', system-ui, sans-serif;
+  max-width: 900px;
+  margin: 0 auto;
+  color: #1A1A1A;
+  padding: 1.25rem 1rem 2.5rem;
+}
+
+.fen-hero {
+  background: linear-gradient(180deg, var(--navy-deep) 0%, var(--navy) 100%);
+  color: white;
+  padding: 2.2rem 1.5rem 1.8rem;
+  border-radius: var(--border-radius-lg);
+  text-align: center;
+}
+.fen-hero-rule { height: 1px; background: var(--gold); width: 50%; margin: 0 auto 1.2rem; }
+.fen-hero-rule.bottom { margin: 1.5rem auto 0; }
+.fen-marca { font-family: Georgia, serif; font-size: 14px; color: white; letter-spacing: 4px; margin: 0; }
+.fen-marca-sub { font-size: 9px; color: var(--gold-light); letter-spacing: 1px; margin: 0.3rem 0 0; }
+.fen-orn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 1rem 0; }
+.fen-orn-line { width: 30px; height: 1px; background: var(--gold); }
+.fen-orn-dot { width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); }
+.fen-kicker { color: var(--gold); font-size: 10px; letter-spacing: 4px; margin: 0 0 0.7rem; font-weight: 500; }
+.fen-title { font-family: Georgia, 'Times New Roman', serif; font-size: 26px; line-height: 1.25; margin: 0 0 0.5rem; font-weight: 500; color: white; }
+.fen-subtitle { font-family: Georgia, serif; font-style: italic; font-size: 14px; color: var(--gold-light); margin: 0.5rem 0 0; }
+
+.fen-evento-box {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  padding: 1rem 1.5rem;
+  border-radius: 6px;
+  margin-top: 1.2rem;
+  min-width: 280px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.fen-evento-lbl { color: var(--gold); font-size: 9px; letter-spacing: 3px; margin-bottom: 0.3rem; }
+.fen-evento-dt { font-family: Georgia, serif; font-size: 19px; color: white; margin: 0.2rem 0 0.1rem; font-weight: 500; }
+.fen-evento-hr { color: var(--gold-light); font-size: 11px; letter-spacing: 1.5px; margin: 0.2rem 0 0.7rem; }
+.fen-evento-divider { height: 1px; background: var(--gold); opacity: 0.5; margin: 0.6rem auto; width: 60%; }
+.fen-evento-loc-lbl { color: var(--gold); font-size: 9px; letter-spacing: 3px; margin-bottom: 0.35rem; }
+.fen-evento-loc { color: white; font-size: 12.5px; line-height: 1.6; font-family: Georgia, serif; }
+.fen-evento-loc strong { color: var(--gold-light); font-weight: 500; }
+.fen-evento-cidade { color: var(--gold-light); font-size: 10px; letter-spacing: 2px; margin-top: 0.4rem; }
+
+.fen-abertura {
+  background: var(--cream);
+  border-left: 3px solid var(--gold);
+  padding: 1.2rem 1.4rem;
+  border-radius: 4px;
+  margin: 1.2rem 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--navy);
+}
+
+.fen-section-title { text-align: center; margin: 1.8rem 0 1rem; }
+.fen-section-title .kk { color: var(--gold); font-size: 10px; letter-spacing: 4px; font-weight: 500; }
+.fen-section-title .ttl { font-family: Georgia, serif; font-size: 20px; color: var(--navy); margin: 0.4rem 0; font-weight: 500; }
+.fen-section-title .rule { width: 50px; height: 1px; background: var(--gold); margin: 0.7rem auto 0; }
+
+.fen-card-lanc {
+  background: white;
+  border: 1px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 1.3rem 1.4rem;
+  margin-bottom: 0.9rem;
+  border-left: 3px solid var(--gold);
+}
+.fen-card-lanc .num {
+  display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center;
+  background: var(--navy); color: var(--gold); border-radius: 50%;
+  font-family: Georgia, serif; font-size: 13px; font-weight: 500; margin-right: 10px;
+}
+.fen-card-lanc .nome { font-family: Georgia, serif; font-size: 16px; color: var(--navy); font-weight: 500; display: inline; vertical-align: middle; }
+.fen-card-lanc .desc { font-size: 13.5px; color: #2C2C2A; line-height: 1.65; margin: 0.8rem 0 0; }
+.fen-card-lanc .desc strong { color: var(--navy); }
+
+.fen-callout {
+  background: var(--navy);
+  color: white;
+  padding: 1.4rem 1.5rem;
+  border-radius: var(--border-radius-lg);
+  margin: 1.4rem 0;
+  text-align: center;
+  border: 1px solid var(--gold);
+}
+.fen-callout p { margin: 0; font-size: 13.5px; line-height: 1.7; color: #E5E9F0; }
+.fen-callout p strong { color: white; }
+.fen-callout .ultima { font-family: Georgia, serif; font-style: italic; color: var(--gold-light); font-size: 15px; margin-top: 0.8rem; display: block; }
+
+.fen-section {
+  background: white;
+  border: 1px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+.fen-tabs {
+  display: flex; gap: 4px; padding: 4px;
+  background: var(--beige);
+  border-radius: var(--border-radius-md);
+  margin-bottom: 1.2rem;
+}
+.fen-tab {
+  flex: 1; padding: 0.65rem; text-align: center; cursor: pointer;
+  border-radius: 6px; font-size: 13px; color: var(--text-soft);
+  transition: all 0.15s; border: none; background: transparent;
+  font-weight: 500; font-family: inherit;
+}
+.fen-tab.active { background: var(--navy); color: white; }
+.fen-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.fen-form-intro { font-size: 13px; color: var(--text-soft); margin: 0 0 1.2rem; line-height: 1.6; }
+.fen-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.fen-form-group { margin-bottom: 0.85rem; }
+.fen-form-group label {
+  display: block; font-size: 11px; color: var(--text-soft);
+  margin-bottom: 0.3rem; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.fen-form-group input, .fen-form-group select {
+  width: 100%; padding: 0.6rem 0.75rem;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px; font-size: 14px; font-family: inherit;
+  background: white; box-sizing: border-box; color: #1A1A1A;
+}
+.fen-form-group input:focus, .fen-form-group select:focus {
+  outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(197, 165, 114, 0.18);
+}
+.fen-field-error { color: #A32D2D; font-size: 11.5px; margin-top: 0.3rem; }
+
+.fen-submit {
+  background: var(--navy); color: white; border: none;
+  padding: 0.95rem 1.5rem; border-radius: 6px;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  width: 100%; margin-top: 0.5rem;
+  letter-spacing: 1px; font-family: inherit;
+  transition: background 0.15s;
+}
+.fen-submit:hover:not(:disabled) { background: var(--navy-deep); }
+.fen-submit:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fen-submit:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.fen-success {
+  background: var(--cream); border-left: 3px solid var(--gold);
+  padding: 1.1rem 1.3rem; border-radius: 4px;
+  margin-top: 1rem; color: var(--navy);
+  font-size: 13px; line-height: 1.6;
+}
+.fen-success strong { font-family: Georgia, serif; font-size: 15px; }
+.fen-error {
+  background: #FCEBEB; border-left: 3px solid #A32D2D;
+  padding: 1.1rem 1.3rem; border-radius: 4px;
+  margin-top: 1rem; color: #A32D2D;
+  font-size: 13px; line-height: 1.6;
+}
+
+.fen-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.2rem; }
+.fen-stat { background: var(--beige); padding: 0.95rem 0.5rem; border-radius: var(--border-radius-md); text-align: center; }
+.fen-stat .num { font-family: Georgia, serif; font-size: 28px; color: var(--navy); font-weight: 500; line-height: 1; }
+.fen-stat .num.top-group { font-size: 13px; padding-top: 8px; line-height: 1.2; }
+.fen-stat .lbl { font-size: 9.5px; color: var(--text-soft); margin-top: 0.4rem; letter-spacing: 1.5px; }
+
+.fen-toolbar { display: flex; gap: 6px; margin-bottom: 0.8rem; flex-wrap: wrap; }
+.fen-toolbar input {
+  flex: 1; min-width: 180px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border-secondary);
+  border-radius: 6px; font-size: 13px; font-family: inherit;
+}
+.fen-toolbar input:focus { outline: none; border-color: var(--gold); }
+.fen-toolbar button {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--color-border-secondary);
+  background: white; border-radius: 6px;
+  cursor: pointer; font-size: 12px; font-family: inherit;
+  color: var(--navy);
+}
+.fen-toolbar button:hover { background: var(--beige); }
+.fen-toolbar button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.fen-list {
+  max-height: 400px; overflow-y: auto;
+  border: 1px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md);
+}
+.fen-row {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--color-border-tertiary);
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 8px; align-items: center;
+}
+.fen-row:last-child { border-bottom: none; }
+.fen-row:hover { background: var(--cream); }
+.fen-row .nm { font-weight: 500; color: var(--navy); font-size: 14px; }
+.fen-row .meta { font-size: 11.5px; color: var(--text-soft); margin-top: 3px; word-break: break-word; }
+.fen-badge {
+  font-size: 10px; padding: 3px 9px; border-radius: 10px;
+  background: var(--cream); color: var(--navy);
+  border: 1px solid var(--gold); white-space: nowrap;
+}
+.fen-empty {
+  padding: 2.5rem 1rem; text-align: center;
+  color: var(--text-soft); font-size: 13px; font-style: italic;
+}
+
+.fen-share {
+  background: var(--beige); padding: 0.9rem;
+  border-radius: var(--border-radius-md); margin-top: 0.9rem;
+}
+.fen-share-lbl { font-size: 11px; color: var(--text-soft); margin-bottom: 0.5rem; letter-spacing: 1px; }
+.fen-share-box { display: flex; gap: 6px; align-items: center; }
+.fen-share-box code {
+  background: white; padding: 0.5rem 0.7rem;
+  border-radius: 4px; flex: 1; font-size: 11px;
+  color: var(--navy);
+  border: 1px solid var(--color-border-tertiary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: 'Inter', monospace;
+}
+.fen-share-box button {
+  padding: 0.5rem 0.9rem; background: var(--navy);
+  color: white; border: none; border-radius: 4px;
+  cursor: pointer; font-size: 11px; font-family: inherit;
+}
+.fen-share-box button:hover { background: var(--navy-deep); }
+
+.fen-contato {
+  background: var(--cream);
+  border: 1px solid var(--gold);
+  border-radius: var(--border-radius-lg);
+  padding: 1.5rem; margin-top: 1.2rem; text-align: center;
+}
+.fen-contato-kk { color: var(--gold); font-size: 10px; letter-spacing: 3px; font-weight: 500; margin-bottom: 0.4rem; }
+.fen-contato-ttl { font-family: Georgia, serif; font-size: 16px; color: var(--navy); margin: 0 0 0.3rem; font-weight: 500; }
+.fen-contato-sub { font-size: 12px; color: var(--text-soft); font-style: italic; margin: 0 0 1.2rem; }
+.fen-contato-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.fen-contato-item {
+  background: white;
+  padding: 1rem 0.8rem;
+  border-radius: var(--border-radius-md);
+  border: 1px solid var(--color-border-tertiary);
+  text-align: center;
+}
+.fen-contato-icon {
+  width: 36px; height: 36px; margin: 0 auto 0.6rem;
+  border-radius: 50%; background: var(--navy);
+  color: var(--gold); display: flex; align-items: center; justify-content: center;
+  font-family: Georgia, serif; font-size: 16px;
+}
+.fen-contato-lbl { font-size: 9px; color: var(--gold); letter-spacing: 2px; font-weight: 500; margin-bottom: 0.3rem; }
+.fen-contato-val { font-size: 12.5px; color: var(--navy); font-weight: 500; word-break: break-word; line-height: 1.4; }
+.fen-contato-val a { color: var(--navy); text-decoration: none; }
+.fen-contato-val a:hover { color: var(--gold); }
+
+.fen-realiz {
+  text-align: center; padding: 1.5rem 0 0.5rem;
+  font-size: 11px; color: var(--text-soft);
+  border-top: 1px solid var(--color-border-tertiary);
+  margin-top: 1.5rem;
+}
+.fen-realiz .lbl { color: var(--gold); letter-spacing: 3px; font-weight: 500; font-size: 9px; }
+.fen-realiz .nomes { font-family: Georgia, serif; font-size: 14px; color: var(--navy); margin: 0.4rem 0; letter-spacing: 1px; }
+.fen-realiz .apoio { font-family: Georgia, serif; font-style: italic; font-size: 12px; color: var(--navy); }
+
+/* Mobile responsiveness */
+@media (max-width: 640px) {
+  .fen-app { padding: 0.75rem 0.75rem 2rem; }
+  .fen-hero { padding: 1.6rem 1rem 1.3rem; }
+  .fen-title { font-size: 21px; }
+  .fen-evento-box { min-width: 0; width: 100%; padding: 0.9rem 1rem; }
+  .fen-evento-dt { font-size: 17px; }
+  .fen-section-title .ttl { font-size: 17px; }
+  .fen-section { padding: 1rem; }
+  .fen-form-row { grid-template-columns: 1fr; gap: 0; }
+  .fen-stats { grid-template-columns: repeat(2, 1fr); }
+  .fen-contato-grid { grid-template-columns: 1fr; }
+  .fen-card-lanc { padding: 1rem 1.1rem; }
+  .fen-tabs { flex-direction: column; }
+  .fen-tab { padding: 0.7rem; }
+}
