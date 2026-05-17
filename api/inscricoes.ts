@@ -1,6 +1,3 @@
-import { insertInscricaoSchema } from "../shared/schema";
-import { ZodError } from "zod";
-
 type VercelReq = {
   method?: string;
   body?: unknown;
@@ -42,6 +39,49 @@ declare global {
 
 const inscricoes = (globalThis.fenavegaInscricoes ||= []);
 const attempts = (globalThis.fenavegaAttempts ||= new Map<string, Attempt>());
+const categoriasPermitidas = new Set([
+  "Parlamentar",
+  "Assessoria parlamentar",
+  "Empresa de navegação",
+  "Sindicato ou Federação do setor",
+  "Autoridade pública",
+  "Imprensa",
+  "Convidado institucional",
+  "Outro",
+]);
+
+function clean(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function validateBody(body: unknown) {
+  if (!body || typeof body !== "object") {
+    return { ok: false as const, error: "Dados inválidos" };
+  }
+
+  const raw = body as Record<string, unknown>;
+  const data = {
+    nome: clean(raw.nome),
+    email: clean(raw.email),
+    telefone: clean(raw.telefone),
+    empresa: clean(raw.empresa),
+    cargo: clean(raw.cargo),
+    cidade: clean(raw.cidade),
+    categoria: clean(raw.categoria),
+  };
+
+  if (data.nome.length < 2) return { ok: false as const, error: "Informe o nome completo." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    return { ok: false as const, error: "Informe um e-mail válido." };
+  }
+  if (data.telefone.length < 8) return { ok: false as const, error: "Informe o telefone." };
+  if (data.cidade.length < 2) return { ok: false as const, error: "Informe cidade/estado." };
+  if (!categoriasPermitidas.has(data.categoria)) {
+    return { ok: false as const, error: "Selecione uma categoria válida." };
+  }
+
+  return { ok: true as const, data };
+}
 
 function clientIp(req: VercelReq) {
   const forwardedFor = req.headers["x-forwarded-for"];
@@ -80,7 +120,12 @@ export default function handler(req: VercelReq, res: VercelRes) {
     }
 
     try {
-      const data = insertInscricaoSchema.parse(req.body);
+      const parsed = validateBody(req.body);
+      if (!parsed.ok) {
+        return res.status(400).json({ error: parsed.error });
+      }
+
+      const data = parsed.data;
       const created: InscricaoApi = {
         id: Date.now(),
         nome: data.nome,
@@ -96,10 +141,6 @@ export default function handler(req: VercelReq, res: VercelRes) {
       inscricoes.push(created);
       return res.status(201).json(created);
     } catch (err) {
-      if (err instanceof ZodError) {
-        return res.status(400).json({ error: "Dados inválidos", details: err.errors });
-      }
-
       console.error(err);
       return res.status(500).json({ error: "Falha ao registrar inscrição" });
     }
