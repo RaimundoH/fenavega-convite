@@ -22,22 +22,28 @@ type InscricaoApi = {
   dataInscricao: string;
 };
 
+type SupabaseRow = {
+  id: number;
+  nome: string;
+  email: string;
+  telefone: string;
+  empresa: string | null;
+  cargo: string | null;
+  cidade: string;
+  categoria: string;
+  data_inscricao: string;
+};
+
 type Attempt = {
   count: number;
   resetAt: number;
 };
 
 declare global {
-  // Vercel serverless instances may keep this warm between requests, but it is
-  // not a durable database. Use the Express/SQLite app on a persistent Node host
-  // for production-grade RSVP storage.
-  // eslint-disable-next-line no-var
-  var fenavegaInscricoes: InscricaoApi[] | undefined;
   // eslint-disable-next-line no-var
   var fenavegaAttempts: Map<string, Attempt> | undefined;
 }
 
-const inscricoes = (globalThis.fenavegaInscricoes ||= []);
 const attempts = (globalThis.fenavegaAttempts ||= new Map<string, Attempt>());
 const categoriasPermitidas = new Set([
   "Parlamentar",
@@ -49,6 +55,9 @@ const categoriasPermitidas = new Set([
   "Convidado institucional",
   "Outro",
 ]);
+
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY;
 
 function clean(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -105,11 +114,92 @@ function rateLimit(req: VercelReq) {
   return true;
 }
 
-export default function handler(req: VercelReq, res: VercelRes) {
+function assertSupabaseConfig() {
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error("Supabase não configurado");
+  }
+}
+
+function mapRow(row: SupabaseRow): InscricaoApi {
+  return {
+    id: row.id,
+    nome: row.nome,
+    email: row.email,
+    telefone: row.telefone,
+    empresa: row.empresa,
+    cargo: row.cargo,
+    cidade: row.cidade,
+    categoria: row.categoria,
+    dataInscricao: row.data_inscricao,
+  };
+}
+
+async function supabaseRequest(path: string, init: RequestInit = {}) {
+  assertSupabaseConfig();
+  const response = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: supabaseAnonKey!,
+      Authorization: `Bearer ${supabaseAnonKey}`,
+      "Content-Type": "application/json",
+      ...(init.headers || {}),
+    },
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Supabase ${response.status}: ${text}`);
+  }
+
+  return response.json();
+}
+
+async function listInscricoes() {
+  const rows = (await supabaseRequest(
+    "inscricoes?select=id,nome,email,telefone,empresa,cargo,cidade,categoria,data_inscricao&order=data_inscricao.desc"
+  )) as SupabaseRow[];
+  return rows.map(mapRow);
+}
+
+async function createInscricao(data: {
+  nome: string;
+  email: string;
+  telefone: string;
+  empresa?: string | null;
+  cargo?: string | null;
+  cidade: string;
+  categoria: string;
+}) {
+  const rows = (await supabaseRequest(
+    "inscricoes?select=id,nome,email,telefone,empresa,cargo,cidade,categoria,data_inscricao",
+    {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        nome: data.nome,
+        email: data.email,
+        telefone: data.telefone,
+        empresa: data.empresa || null,
+        cargo: data.cargo || null,
+        cidade: data.cidade,
+        categoria: data.categoria,
+      }),
+    }
+  )) as SupabaseRow[];
+
+  return mapRow(rows[0]);
+}
+
+export default async function handler(req: VercelReq, res: VercelRes) {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method === "GET") {
-    return res.status(200).json([...inscricoes].sort((a, b) => b.id - a.id));
+    try {
+      return res.status(200).json(await listInscricoes());
+    } catch (err) {
+      console.error(err);
+      return res.status(500).json({ error: "Falha ao carregar inscrições" });
+    }
   }
 
   if (req.method === "POST") {
@@ -125,21 +215,7 @@ export default function handler(req: VercelReq, res: VercelRes) {
         return res.status(400).json({ error: parsed.error });
       }
 
-      const data = parsed.data;
-      const created: InscricaoApi = {
-        id: Date.now(),
-        nome: data.nome,
-        email: data.email,
-        telefone: data.telefone,
-        empresa: data.empresa || null,
-        cargo: data.cargo || null,
-        cidade: data.cidade,
-        categoria: data.categoria,
-        dataInscricao: new Date().toISOString(),
-      };
-
-      inscricoes.push(created);
-      return res.status(201).json(created);
+      return res.status(201).json(await createInscricao(parsed.data));
     } catch (err) {
       console.error(err);
       return res.status(500).json({ error: "Falha ao registrar inscrição" });
