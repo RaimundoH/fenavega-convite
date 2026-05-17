@@ -1,4 +1,3 @@
-import Database from "better-sqlite3";
 import { insertInscricaoSchema } from "../shared/schema";
 import { ZodError } from "zod";
 
@@ -14,27 +13,35 @@ type VercelRes = {
   setHeader: (name: string, value: string) => void;
 };
 
+type InscricaoApi = {
+  id: number;
+  nome: string;
+  email: string;
+  telefone: string;
+  empresa: string | null;
+  cargo: string | null;
+  cidade: string;
+  categoria: string;
+  dataInscricao: string;
+};
+
 type Attempt = {
   count: number;
   resetAt: number;
 };
 
-const db = new Database("/tmp/fenavega-inscricoes.db");
-const attempts = new Map<string, Attempt>();
+declare global {
+  // Vercel serverless instances may keep this warm between requests, but it is
+  // not a durable database. Use the Express/SQLite app on a persistent Node host
+  // for production-grade RSVP storage.
+  // eslint-disable-next-line no-var
+  var fenavegaInscricoes: InscricaoApi[] | undefined;
+  // eslint-disable-next-line no-var
+  var fenavegaAttempts: Map<string, Attempt> | undefined;
+}
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS inscricoes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nome TEXT NOT NULL,
-    email TEXT NOT NULL,
-    telefone TEXT NOT NULL,
-    empresa TEXT,
-    cargo TEXT,
-    cidade TEXT NOT NULL,
-    categoria TEXT NOT NULL,
-    data_inscricao TEXT NOT NULL
-  );
-`);
+const inscricoes = (globalThis.fenavegaInscricoes ||= []);
+const attempts = (globalThis.fenavegaAttempts ||= new Map<string, Attempt>());
 
 function clientIp(req: VercelReq) {
   const forwardedFor = req.headers["x-forwarded-for"];
@@ -58,72 +65,11 @@ function rateLimit(req: VercelReq) {
   return true;
 }
 
-function listInscricoes() {
-  return db
-    .prepare(
-      `SELECT
-        id,
-        nome,
-        email,
-        telefone,
-        empresa,
-        cargo,
-        cidade,
-        categoria,
-        data_inscricao AS dataInscricao
-      FROM inscricoes
-      ORDER BY id DESC`
-    )
-    .all();
-}
-
-function createInscricao(data: {
-  nome: string;
-  email: string;
-  telefone: string;
-  empresa?: string | null;
-  cargo?: string | null;
-  cidade: string;
-  categoria: string;
-}) {
-  const dataInscricao = new Date().toISOString();
-  const result = db
-    .prepare(
-      `INSERT INTO inscricoes
-        (nome, email, telefone, empresa, cargo, cidade, categoria, data_inscricao)
-       VALUES
-        (@nome, @email, @telefone, @empresa, @cargo, @cidade, @categoria, @dataInscricao)`
-    )
-    .run({
-      ...data,
-      empresa: data.empresa || null,
-      cargo: data.cargo || null,
-      dataInscricao,
-    });
-
-  return db
-    .prepare(
-      `SELECT
-        id,
-        nome,
-        email,
-        telefone,
-        empresa,
-        cargo,
-        cidade,
-        categoria,
-        data_inscricao AS dataInscricao
-      FROM inscricoes
-      WHERE id = ?`
-    )
-    .get(result.lastInsertRowid);
-}
-
 export default function handler(req: VercelReq, res: VercelRes) {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method === "GET") {
-    return res.status(200).json(listInscricoes());
+    return res.status(200).json([...inscricoes].sort((a, b) => b.id - a.id));
   }
 
   if (req.method === "POST") {
@@ -135,7 +81,20 @@ export default function handler(req: VercelReq, res: VercelRes) {
 
     try {
       const data = insertInscricaoSchema.parse(req.body);
-      return res.status(201).json(createInscricao(data));
+      const created: InscricaoApi = {
+        id: Date.now(),
+        nome: data.nome,
+        email: data.email,
+        telefone: data.telefone,
+        empresa: data.empresa || null,
+        cargo: data.cargo || null,
+        cidade: data.cidade,
+        categoria: data.categoria,
+        dataInscricao: new Date().toISOString(),
+      };
+
+      inscricoes.push(created);
+      return res.status(201).json(created);
     } catch (err) {
       if (err instanceof ZodError) {
         return res.status(400).json({ error: "Dados inválidos", details: err.errors });
